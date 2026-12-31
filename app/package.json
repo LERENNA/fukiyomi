@@ -3,6 +3,7 @@
   "productName": "Fukiyomi",
   "version": "1.2.0",
   "private": true,
+  "license": "MIT",
   "main": "electron/main.cjs",
   "scripts": {
     "ui": "vite build",

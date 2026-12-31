@@ -17,7 +17,7 @@ Move-Item "$To\runtime\electron.exe" "$To\runtime\Fukiyomi.exe" -Force
 foreach ($m in 'layout', 'hayai', 'siglip2-config', 'cuda') { Copy-Tree "$from\models\$m" "$To\models\$m" }
 New-Item -ItemType Directory -Force "$To\models\lama" | Out-Null
 Copy-Item "$from\models\lama\lama-manga.safetensors" "$To\models\lama\" -Force
-Copy-Item "$from\NOTICE.md", "$from\README.md" $To -Force
+Copy-Item "$from\NOTICE.md", "$from\README.md", "$from\LICENSE" $To -Force
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Fukiyomi.lnk'))
 $s.TargetPath = "$To\runtime\Fukiyomi.exe"; $s.Arguments = "`"$To\app`""; $s.WorkingDirectory = $To; $s.IconLocation = "$To\app\electron\icon.ico"; $s.Description = 'Translate and read manga'; $s.Save()
 Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Manga Translator.lnk') -ErrorAction SilentlyContinue      # the shortcut under the old name

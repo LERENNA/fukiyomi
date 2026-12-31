@@ -43,6 +43,6 @@ You need Windows, Python 3.14, Node.js and LM Studio.
 - Tests need no models: `python -m pytest`.
 
 ## Licence
-No licence has been chosen yet, so all rights are reserved for now. Parts made by others keep their own licences: see [NOTICE.md](NOTICE.md).
+[MIT](LICENSE). Parts made by others, including the fonts and AI models, keep their own licences: see [NOTICE.md](NOTICE.md).
 
 Only translate manga you have the right to use.
