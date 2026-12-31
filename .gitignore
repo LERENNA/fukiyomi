@@ -1,0 +1,18 @@
+# big or personal files: never commit manga pages, models or keys
+.venv/
+node_modules/
+models/
+samples/
+results/
+saved-results/
+downloads/
+backups/
+build/
+dist/
+app/ui-dist/
+__pycache__/
+*.pyc
+*.log
+.env*
+.pytest_cache/
+tools/
