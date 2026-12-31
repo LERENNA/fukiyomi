@@ -22,6 +22,9 @@ class Studio:
     def loaded(self):
         return []
 
+    def check(self, model):
+        pass
+
 
 class Engine:
     """Stands in for the AI models, and can be told to fail or stop at a page."""
@@ -378,3 +381,20 @@ def test_getting_a_translator_ready_for_real(tmp_path, monkeypatch):
     assert chat.model.id == "gemma-fast" and lib.used >= before
     monkeypatch.setattr(lib, "_redo_block", lambda *a: "page")
     assert lib.redo_block("p", "b", None, "") == "page" and lib.asking == 0
+
+
+def test_a_missing_translator_is_said_before_any_work(setup, monkeypatch):
+    """On a new PC without LM Studio this used to work for minutes and then blame something unexpected."""
+    from mangatl.llm import LMStudio
+    lib, cid, e, _ = setup
+    st = LMStudio()
+    st.exe = "Z:/nowhere/lms.exe"
+    monkeypatch.setattr(lib.studio, "check", st.check, raising=False)
+    lib.enqueue(cid, "gemma4b-fast")
+    lib.queue.run_all()
+    assert job(lib)["code"] == "no-lmstudio" and "lmstudio.ai" in job(lib)["error"] and not e.found and not e.seen
+    with pytest.raises(ModelError, match="lmstudio.ai"):
+        st.ensure(lib.model("gemma4b-fast"))
+    st.installed = lambda: [dict(modelKey="something-else")]
+    with pytest.raises(ModelError, match="Open setup"):
+        st.check(lib.model("gemma4b-fast"))

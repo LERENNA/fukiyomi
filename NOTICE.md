@@ -5,3 +5,5 @@
 - 7-Zip, Igor Pavlov, LGPL with unRAR restriction (licence in `tools/7zip`). PDFium via pypdfium2, Apache-2.0/BSD.
 - LaMa, advimman, Apache-2.0; manga weights via mayocream/lama-manga (from dreMaz/AnimeMangaInpainting, MIT).
 - Fonts: Comic Neue, Comic Relief, Patrick Hand, Bangers. SIL Open Font License, texts in `assets/fonts`.
+- Gemma 4, Google, Apache-2.0. NVIDIA CUDA and cuDNN libraries, under NVIDIA's own licence. Both are downloaded from their makers' pages, and only when you ask for them.
+- The installer also holds Python (PSF licence), PyTorch (BSD), ONNX Runtime (MIT), Transformers (Apache-2.0), OpenCV (Apache-2.0) and other Python packages. Their licence texts are in `resources\python\Lib\site-packages`.

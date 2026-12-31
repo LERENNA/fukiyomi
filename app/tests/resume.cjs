@@ -12,7 +12,7 @@ const stamp = id => { for (const c of fs.readdirSync(path.join(data, "chapters")
 (async () => {
   fs.rmSync(data, { recursive: true, force: true });
   let [app, win, api] = await open(path.resolve(process.argv[2]));
-  await win.waitForSelector(".sheet .btn.main"); await win.click('.sheet .model:has-text("fast")'); await win.click(".sheet .btn.main"); await win.waitForSelector(".sheet", { state: "detached" }); log("added");
+  await win.waitForSelector(".sheet .btn.main"); await win.click(`.sheet .model:has-text("${process.argv[3] || "31B, fast"}")`); await win.click(".sheet .btn.main"); await win.waitForSelector(".sheet", { state: "detached" }); log("added");
   let s; do { await nap(700); s = await state(api); } while (s.done < 4 && !s.jobs.some(j => j.status === "failed"));
   const before = Object.fromEntries(s.pages.filter(p => p.stage === "done").map(p => [p.id, stamp(p.id)])); log("pulling the plug at", s.done, "of", s.pages.length, JSON.stringify(s.pages.map(p => p.stage[0]).join("")));
   execSync(`taskkill /F /T /PID ${app.process().pid}`); await nap(1500);

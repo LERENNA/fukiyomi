@@ -19,7 +19,7 @@ const send = (channel, data) => win && !win.isDestroyed() && win.webContents.sen
 const isWeb = u => { try { return ["http:", "https:"].includes(new URL(u).protocol); } catch { return false; } };
 
 function logFile() {
-  const dir = path.join(app.getPath("home"), "Manga Translator");
+  const home = app.getPath("home"), first = path.join(home, "Manga Translator"), dir = process.env.MT_DATA || (fs.existsSync(first) ? first : path.join(home, "Fukiyomi"));      // same choice as paths.py
   fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, "engine.log");
   try { if (fs.statSync(f).size > 2e6) fs.renameSync(f, f + ".old"); } catch {}
@@ -28,10 +28,10 @@ function logFile() {
 
 function startEngine() {
   return new Promise((resolve, reject) => {
-    const py = path.join(ROOT, ".venv", "Scripts", "python.exe");
-    if (!fs.existsSync(py)) return reject(new Error("The app's Python engine is missing. Reinstall the app."));
+    const py = [path.join(ROOT, "python", "python.exe"), path.join(ROOT, ".venv", "Scripts", "python.exe")].find(f => fs.existsSync(f));
+    if (!py) return reject(new Error("The app's Python engine is missing. Reinstall the app."));
     const log = logFile();
-    engine = spawn(py, ["-m", "mangatl.server"], { cwd: path.join(ROOT, "engine"), env: { ...process.env, MT_TOKEN: TOKEN, PYTHONUTF8: "1" }, stdio: ["ignore", "pipe", log], windowsHide: true });
+    engine = spawn(py, ["-X", "utf8", "-m", "mangatl.server"], { cwd: path.join(ROOT, "engine"), env: { ...process.env, MT_TOKEN: TOKEN, PYTHONUTF8: "1" }, stdio: ["ignore", "pipe", log], windowsHide: true });
     let buf = "", ready = false;
     const slow = setTimeout(() => reject(new Error("The engine took too long to start.")), 60000);
     engine.stdout.on("data", d => {
@@ -44,7 +44,7 @@ function startEngine() {
     engine.on("exit", async code => {
       clearTimeout(slow);
       fs.close(log, () => {});
-      if (!ready) return reject(new Error("The engine couldn't start. Details are in engine.log in the Manga Translator folder inside your user folder."));
+      if (!ready) return reject(new Error("The engine couldn't start. Details are in engine.log in your library folder."));
       if (quitting) return;
       if (++restarts > 3) return dialog.showErrorBox("Fukiyomi", "The engine keeps stopping. Close other heavy apps and open Fukiyomi again. Your finished pages are safe.");
       try { await startEngine(); await show(); send("engine-restarted", code); } catch (e) { dialog.showErrorBox("Fukiyomi", e.message); }

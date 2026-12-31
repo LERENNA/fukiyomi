@@ -4,7 +4,20 @@
 
 Translates Japanese manga into English on this PC: finds the text, reads it, translates it, removes the Japanese and letters the English. Then read it in the app, or export it.
 
-> **Early version, for Windows.** There's no download or easy installer yet, so for now this is the source code. A first-time setup that fetches the models is planned.
+> **Early version, for Windows 10 and 11.** Tested on one gaming PC and on clean Windows machines in the cloud so far, so expect rough edges.
+
+## Installing it
+1. Download **Fukiyomi-Setup** from [Releases](https://github.com/LERENNA/fukiyomi/releases) and open it. It isn't signed, so Windows may say it protected your PC: choose **More info**, then **Run anyway**.
+2. Fukiyomi checks your PC, suggests a translator that fits your graphics card, and downloads what it needs (about 2 GB, plus the translator).
+3. Install the free [LM Studio](https://lmstudio.ai/download) and open it once. It runs the translator.
+
+| Your graphics card | Translator | Download | What to expect |
+|---|---|---|---|
+| 24 GB | Gemma 4 31B | 18.9 GB | The best translations |
+| About 20 GB | Gemma 4 26B | 15.6 GB | Close to the best, and the fastest for its quality |
+| 12 to 16 GB | Gemma 4 12B | 7.2 GB | Good, with more mistakes |
+| 8 GB | Gemma 4 E4B | 6.1 GB | Easy to follow, but it can miss a joke or who is meant |
+| 6 GB | Gemma 4 E2B | 4.3 GB | Only the gist: it can get meanings wrong |
 
 **What it does**
 - Opens PDF, CBZ, CBR, ZIP, 7z, EPUB, pictures and whole folders, many chapters at once
@@ -14,7 +27,7 @@ Translates Japanese manga into English on this PC: finds the text, reads it, tra
 
 **What to expect**
 - It's a machine translation. Names, jokes and sound effects can be wrong, so check pages before relying on them.
-- The recommended model, Gemma 4 31B, needs about 20 GB of free graphics memory. It was built and tested on one PC with an RTX 4090. Smaller cards haven't been tested.
+- The translators were tested on an RTX 4090, partly with most of its memory blocked to imitate 6, 8 and 12 GB cards. Real smaller cards are slower than that. AMD and Intel cards are suggested a translator too, but haven't been tried, and finding the text runs on the processor there.
 - Real webtoons, Kindle files and the online translators haven't been tested yet.
 
 ## Using it
@@ -30,16 +43,16 @@ Names not right? Open the series, then **Names and terms**. Your spellings are u
 ## Good to know
 - Local translators need **LM Studio** installed. The app starts its server and loads the model for you.
 - Translating is about twice as slow when other apps use a lot of graphics memory. Closing browsers and games helps; the Queue tells you when it matters.
-- An NVIDIA card finds text about 50 times faster. Without one the app still works, just slower.
+- An NVIDIA card finds text about 50 times faster. Without one, finding, reading and erasing still work, but slowly.
 - Nothing leaves the PC unless you turn on online translators or title lookup in Settings.
-- Everything is in `Manga Translator` in your user folder: your library, and the app itself in `App`. To back up, copy `library.db` and `chapters` while the app is closed.
+- Your library and Fukiyomi's own models are in the `Fukiyomi` folder in your user folder (`Manga Translator` if you started before version 1.2). To back up, copy `library.db` and `chapters` while the app is closed.
 - If something goes wrong, details are in `engine.log` in that folder.
 
 ## Running it from source
 You need Windows, Python 3.14, Node.js and LM Studio.
 - Python parts: `engine/requirements.txt`. Interface: `npm install` and `npx vite build` in `app`.
-- Models go in `models/` and aren't included here: the Koharu Layout HighRes detector, Hayai OCR v2.7, the LaMa manga weights and the SigLIP 2 config. The weights for LaMa were converted from ONNX to safetensors, and there's no script for that here yet. The exact files are listed under `health` in `engine/mangatl/server.py`.
-- 7-Zip (`7z.exe`, `7z.dll`) goes in `tools/7zip`. NVIDIA's CUDA 13 and cuDNN 9 files go in `models/cuda`, and are optional.
+- Models: the app downloads them when it first opens. The exact files are in `engine/mangatl/parts.json`.
+- 7-Zip (`7z.exe`, `7z.dll`) goes in `tools/7zip`. To build the installer: `npm run installer` in `app`.
 - Tests need no models: `python -m pytest`.
 
 ## Licence

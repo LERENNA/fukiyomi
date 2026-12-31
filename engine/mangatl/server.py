@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from . import export as exporter, meta
 from .library import Library, secret
+from .setup import Setup, SetupError
 from .llm import CATALOGUE, ModelError, catalogue, free_vram
 from .paths import DATA, MODELS, ROOT
 from .store import SETTINGS, Store
@@ -52,7 +53,7 @@ def get_library():
         x["suggestion"] = json.loads(x["suggestion"]) if x["suggestion"] else None
         x["chapters"] = [c for c in chapters if c["series_id"] == x["id"]]
     mine = lib.studio.mine
-    return dict(series=series, jobs=[job_view(j) for j in s.all("SELECT * FROM jobs ORDER BY position")], loaded=next((m.name.split(",")[0] for m in CATALOGUE if m.key == mine), mine))
+    return dict(series=series, jobs=[job_view(j) for j in s.all("SELECT * FROM jobs ORDER BY position")], loaded=next((m.name.split(",")[0] for m in CATALOGUE if m.key == mine), "Your model" if mine else None))
 
 
 @app.post("/api/unload")
@@ -328,6 +329,26 @@ def do_export(chapters: list[str] = Body(), folder: str = Body(), kind: str = Bo
     return dict(files=out, untranslated=skipped)
 
 
+@app.get("/api/setup")
+def setup_status():
+    return setup.status()
+
+
+@app.post("/api/setup/start")
+def setup_start(parts: list[str] = Body(embed=True)):
+    try:
+        setup.start(parts)
+    except SetupError as e:
+        raise HTTPException(409, str(e)) from e
+    return setup.status()
+
+
+@app.post("/api/setup/stop")
+def setup_stop():
+    setup.stop()
+    return {}
+
+
 @app.get("/api/health")
 def health():
     need_files = ["layout/koharu-layout-highres.onnx", "layout/koharu-layout-highres-mask-head.onnx", "hayai/model.safetensors", "lama/lama-manga.safetensors", "siglip2-config/config.json"]
@@ -340,10 +361,11 @@ async def http_error(_, e: HTTPException):
 
 
 def main():
-    global lib
+    global lib, setup
     import socket, uvicorn
     sys.stdout.reconfigure(encoding="utf-8")
     lib = Library(Store(DATA))
+    setup = Setup(lib.studio)
     ui = ROOT / "app" / "ui-dist"
     if ui.exists():
         app.mount("/", StaticFiles(directory=ui, html=True))

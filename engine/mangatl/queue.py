@@ -15,7 +15,7 @@ from .translate import find_terms, read_text, translate_page
 
 ROUND = 300            # pages
 FINDER_MB = 4600       # graphics memory text finding needs
-FIRST = 10             # pages to have read before translating starts
+FIRST = 5              # pages to have read before translating starts
 IDLE = 60              # seconds after the last use before our own model is unloaded; short, but it survives a few edits in a row
 EVERYONE = {"memory", "lmstudio-off", "no-lmstudio", "not-installed", "key", "online-off", "offline", "limit"}      # trouble that every other chapter would hit too
 
@@ -211,6 +211,7 @@ class Queue:
             self.store.update("jobs", j["id"], status="running", started=time.time(), error="", code="")
         try:
             model = self.lib.model(jobs[0]["model"])
+            self.lib.check(model)
             for j in jobs:                           # give pages that tripped up last time another go
                 for p in self.store.pages(j["chapter_id"]):
                     if p["error"] and self.store.file(p, "src").exists():

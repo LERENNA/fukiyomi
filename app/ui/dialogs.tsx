@@ -45,15 +45,19 @@ export function ModelList({ models, value, set }: { models: Model[]; value: stri
   })}</div>;
 }
 export function ModelDialog({ title, note, models, start, pick, close }: { title: string; note?: string; models: Model[]; start: string; pick: (id: string) => Promise<void>; close: () => void }) {
-  const [v, set] = useState(start), [busy, setBusy] = useState(false);
+  const { settings, loadModels, openSetup } = useApp(), usable = models.filter(m => m.installed && (!m.online || settings.allow_online));
+  const [chosen, set] = useState(start), [busy, setBusy] = useState(false), v = usable.some(m => m.id === chosen) ? chosen : usable[0]?.id || "";
+  useEffect(() => { loadModels().catch(() => {}); }, []);
   return <Sheet close={close}><h2>{title}</h2>{note && <p className="quiet">{note}</p>}<div className="sheet-scroll"><ModelList models={models} value={v} set={set} /></div>
-    <footer><button className="btn" onClick={close}>Cancel</button><button className="btn main" disabled={busy} onClick={async () => { setBusy(true); await pick(v); setBusy(false); }}>Translate</button></footer></Sheet>;
+    <footer>{!usable.length && <button className="btn" onClick={() => { close(); openSetup(); }}>Open setup</button>}<button className="btn" onClick={close}>Cancel</button><button className="btn main" disabled={busy || !v} onClick={async () => { setBusy(true); await pick(v); setBusy(false); }}>Translate</button></footer></Sheet>;
 }
 
 type Row = Found & { on: boolean; group: string };
 export function AddDialog({ found, close }: { found: { chapters: Found[]; problems: string[] }; close: () => void }) {
-  const { series, models, settings, refresh, fail, say, go } = useApp();
-  const [cs, set] = useState<Row[]>(found.chapters.map(c => ({ ...c, on: true, group: c.series || "\0" + c.source }))), [now, setNow] = useState(true), [model, setModel] = useState(settings.model), [busy, setBusy] = useState(false), [open, setOpen] = useState<string[]>([]);
+  const { series, models, settings, refresh, fail, say, go, loadModels, openSetup } = useApp(), usable = models.filter(m => m.installed && (!m.online || settings.allow_online));
+  const [cs, set] = useState<Row[]>(found.chapters.map(c => ({ ...c, on: true, group: c.series || "\0" + c.source }))), [want, setNow] = useState(true), [chosen, setModel] = useState(settings.model), [busy, setBusy] = useState(false), [open, setOpen] = useState<string[]>([]);
+  const now = want && !!usable.length, model = usable.some(m => m.id === chosen) ? chosen : usable[0]?.id || "";
+  useEffect(() => { loadModels().catch(() => {}); }, []);
   const groups = [...new Set(cs.map(c => c.group))], pick = cs.filter(c => c.on), pages = pick.reduce((n, c) => n + c.pages, 0), up = (f: (c: Row) => boolean, d: object) => set(cs.map(c => f(c) ? { ...c, ...d } : c));
   const add = async () => {
     setBusy(true);
@@ -74,8 +78,9 @@ export function AddDialog({ found, close }: { found: { chapters: Found[]; proble
           {cs.length > 1 && <input type="checkbox" checked={c.on} aria-label={"Add " + c.name} onChange={e => up(x => x.id === c.id, { on: e.target.checked })} />}
           <span className="grow"><strong>{c.name}</strong><small>{c.pages} {c.pages === 1 ? "page" : "pages"}</small></span>
           <label className="inline">Chapter<input type="number" step="any" className="tiny" value={c.number ?? ""} onChange={e => up(x => x.id === c.id, { number: e.target.value === "" ? null : Number(e.target.value) })} /></label></li>)}</ul>}</section>; })}
-      <label className="switch"><input type="checkbox" role="switch" checked={now} onChange={e => setNow(e.target.checked)} /><span>Translate straight away</span></label>
-      {now && <ModelList models={models.filter(m => m.installed && (!m.online || settings.allow_online))} value={model} set={setModel} />}
+      {usable.length ? <label className="switch"><input type="checkbox" role="switch" checked={now} onChange={e => setNow(e.target.checked)} /><span>Translate straight away</span></label>
+        : <div className="banner ask"><div className="grow"><strong>There's no translator on this PC yet</strong><small>You can add this now and translate it later.</small></div><button className="btn" onClick={() => { close(); openSetup(); }}>Open setup</button></div>}
+      {now && <ModelList models={usable} value={model} set={setModel} />}
     </div>
     <footer><small className="grow quiet">{pick.length} {pick.length === 1 ? "chapter" : "chapters"}, {pages} pages</small><button className="btn" onClick={close}>Cancel</button><button className="btn main" disabled={busy || !pick.length} onClick={add}>{busy && <span className="spin small" />}{now ? "Add and translate" : "Add"}</button></footer></Sheet>;
 }

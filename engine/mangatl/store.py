@@ -14,7 +14,7 @@ CREATE INDEX IF NOT EXISTS pages_by_chapter ON pages(chapter_id, idx);
 CREATE INDEX IF NOT EXISTS pages_by_stage ON pages(chapter_id, stage);
 """
 SETTINGS = dict(model="gemma-careful", ocr="hayai", removal="auto", caps=True, face="Comic Neue", sfx_face="Bangers", sfx="replace", honorifics=True, split_spreads=True, right_to_left=True,
-                allow_online=False, lookup=False, auto_terms=True, restore_model=True, auto_unload=True, graphics="full", custom=None, theme="system", reader="double")
+                allow_online=False, lookup=False, auto_terms=True, restore_model=True, auto_unload=True, setup_done=False, graphics="full", custom=None, theme="system", reader="double")
 STAGES = ["new", "found", "read", "translated", "done"]
 
 

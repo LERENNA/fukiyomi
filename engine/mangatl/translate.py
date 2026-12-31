@@ -64,6 +64,8 @@ def problems(asked: dict[str, str], answer: dict, echo: bool) -> dict[str, str]:
             bad[k] = "missing"
         elif JAPANESE.search(en):
             bad[k] = "still Japanese"
+        elif len(_bare(ja)) >= 10 and (len(_bare(ja)) >= 16 and len(en.strip()) < 1.5 * len(_bare(ja)) or ja.strip().endswith(("？", "?")) and "?" not in en):
+            bad[k] = "cut short"                     # whole sentences this long run to twice as many letters or more
         elif echo and isinstance(v, dict):
             want, got = _bare(ja)[:8], _bare(LABEL.sub("", v.get("ja") or ""))[:8]       # it often copies our label too
             if len(got) > 1:                         # "the first few characters" can be as few as two
@@ -79,7 +81,7 @@ def problems(asked: dict[str, str], answer: dict, echo: bool) -> dict[str, str]:
     return bad
 
 
-LABEL = re.compile(r"^\s*\[sound effect\]\s*", re.I)
+LABEL = re.compile(r"^\s*\[?\s*(sound(\s*effect)?|sfx)\s*\]\s*", re.I)      # small models copy it in pieces
 
 
 def _bare(s: str) -> str:
@@ -113,7 +115,7 @@ def translate_page(chat: Chat, blocks: list[dict], image: Image.Image | None = N
     asked = {k: blocks[i]["ja"] for k, i in keys.items()}
     echo = not chat.model.thinking and chat.model.kind != "claude"     # quick answers slip a line now and then
     system, context = system_prompt(chat, style), _context(list(glossary), list(history), list(asked.values()))
-    shape = 'For each key give "ja", the first few characters of that text copied exactly, and "en", its English.' if echo else "Return a JSON object with the same keys and the English as values."
+    shape = 'For each key give "ja", the first few characters of that text copied exactly, and "en", its complete English on one line, without line breaks.' if echo else "Return a JSON object with the same keys and the English as values."
     got: dict[str, str] = {}
     note = ""
     for attempt in range(3):
@@ -143,7 +145,8 @@ def translate_page(chat: Chat, blocks: list[dict], image: Image.Image | None = N
 
 
 def tidy(en: str, kind: str) -> str:
-    en = LABEL.sub("", en).strip()
+    en = re.sub(r"\s+", " ", LABEL.sub("", en)).strip()      # smaller models add line breaks and long rows of dots
+    en = re.sub(r"\.{4,}|…+", "...", en)
     if kind == "sfx":
         en = en.strip("*[]() ").strip()
     if len(en) > 1 and en[0] == en[-1] == '"' and en.count('"') == 2:
@@ -199,7 +202,7 @@ def find_terms(chat: Chat, texts: list[str], known: list[dict]) -> list[dict]:
         chunk += t + "\n"
     chunks.append(chunk)
     item = {"type": "object", "properties": {k: {"type": "string"} for k in ("ja", "en", "note")}, "required": ["ja", "en", "note"], "additionalProperties": False}
-    schema = {"type": "object", "properties": {"terms": {"type": "array", "items": item}}, "required": ["terms"], "additionalProperties": False}
+    schema = {"type": "object", "properties": {"terms": {"type": "array", "items": item, "maxItems": 40}}, "required": ["terms"], "additionalProperties": False}
     for c in chunks[:8]:
         if not c.strip():
             continue

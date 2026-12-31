@@ -7,11 +7,12 @@ import Editor from "./Editor";
 import Reader from "./Reader";
 import SettingsView from "./Settings";
 import Queue from "./Queue";
+import Welcome, { Setup } from "./Welcome";
 
 export type View = { at: "library" } | { at: "series"; id: string } | { at: "edit"; chapter: string; page?: number } | { at: "read"; chapter: string } | { at: "queue" } | { at: "settings"; part?: string };
 type Ctx = {
   series: Series[]; jobs: Job[]; models: Model[]; settings: Settings; go: (v: View) => void; refresh: () => Promise<void>; loadModels: () => Promise<void>;
-  save: (s: Partial<Settings> & Record<string, unknown>) => Promise<void>; say: (m: string, bad?: boolean, act?: { label: string; run: () => void }) => void; fail: (e: unknown) => void; add: (paths?: string[]) => void; browse: (url: string) => void;
+  save: (s: Partial<Settings> & Record<string, unknown>) => Promise<void>; say: (m: string, bad?: boolean, act?: { label: string; run: () => void }) => void; fail: (e: unknown) => void; add: (paths?: string[]) => void; browse: (url: string) => void; openSetup: () => Promise<void>;
 };
 const C = createContext<Ctx>(null!);
 export const useApp = () => useContext(C);
@@ -20,7 +21,7 @@ export const findChapter = (series: Series[], id: string): [Series, Chapter] | n
 export default function App() {
   const [series, setSeries] = useState<Series[] | null>(null), [jobs, setJobs] = useState<Job[]>([]), [models, setModels] = useState<Model[]>([]), [settings, setSettings] = useState<Settings | null>(null);
   const [view, setView] = useState<View>({ at: "library" }), [toast, setToast] = useState<{ m: string; bad?: boolean; act?: { label: string; run: () => void }; n: number } | null>(null);
-  const [adding, setAdding] = useState<{ chapters: Found[]; problems: string[] } | null>(null), [scanning, setScanning] = useState(false), [url, setUrl] = useState<string | null>(null), [drop, setDrop] = useState(false), [broken, setBroken] = useState(""), [loaded, setLoaded] = useState<string | null>(null), [freeing, setFreeing] = useState(false);
+  const [adding, setAdding] = useState<{ chapters: Found[]; problems: string[] } | null>(null), [scanning, setScanning] = useState(false), [url, setUrl] = useState<string | null>(null), [drop, setDrop] = useState(false), [broken, setBroken] = useState(""), [loaded, setLoaded] = useState<string | null>(null), [freeing, setFreeing] = useState(false), [setup, setSetup] = useState<Setup | null>(null);
   const n = useRef(0);
 
   const say = useCallback((m: string, bad = false, act?: { label: string; run: () => void }) => setToast({ m, bad, act, n: ++n.current }), []);
@@ -35,9 +36,9 @@ export default function App() {
   useEffect(() => {
     (async () => {
       try {
-        setSettings(await api("settings")); await refresh();
-        const h = await api("health"); if (h.missing.length) setBroken(h.missing.join(", "));
-        loadModels();
+        const st = await api("settings"), su: Setup = await api("setup"), ms: Model[] = await api("models");
+        if (!su.ready || (!st.setup_done && !ms.some(m => m.installed && !m.online))) setSetup(su);
+        setModels(ms); setSettings(st); await refresh();
       } catch (e) { setBroken((e as Error).message); }
     })();
   }, []);
@@ -60,10 +61,11 @@ export default function App() {
     return () => offs.forEach(o => o());
   }, []);
 
-  const ctx = useMemo<Ctx>(() => ({ series: series || [], jobs, models, settings: settings!, go: setView, refresh, loadModels, save, say, fail, add, browse: setUrl }), [series, jobs, models, settings]);
+  const ctx = useMemo<Ctx>(() => ({ series: series || [], jobs, models, settings: settings!, go: setView, refresh, loadModels, save, say, fail, add, browse: setUrl, openSetup: async () => { try { setSetup(await api("setup")); } catch (e) { fail(e); } } }), [series, jobs, models, settings]);
   if (broken && !settings) return <div className="empty full"><h1>Fukiyomi can't start</h1><p>{broken}</p><button className="btn main" onClick={() => location.reload()}>Try again</button></div>;
   if (!settings || !series) return <div className="empty full" aria-busy="true"><span className="spin" /></div>;
 
+  if (setup) return <C.Provider value={ctx}><Welcome first={setup} close={() => setSetup(null)} />{toast && <Toast key={toast.n} {...toast} close={() => setToast(null)} />}</C.Provider>;
   const working = jobs.filter(j => j.status === "running" || j.status === "queued").length, trouble = jobs.filter(j => j.status === "failed").length;
   const full = view.at === "read";
   return <C.Provider value={ctx}>
@@ -84,7 +86,6 @@ export default function App() {
         {loaded && !jobs.some(j => j.status === "running") && <div className="loaded"><Cpu size={16} /><span className="grow label">{loaded} is loaded</span><button className="btn" disabled={freeing} title={`Unload ${loaded} and free your graphics card`} onClick={async () => { setFreeing(true); try { await api("unload", "POST"); await refresh(); say("Unloaded. Your graphics card is free."); } catch (e) { fail(e); } finally { setFreeing(false); } }}>{freeing ? <span className="spin small" /> : "Unload"}</button></div>}
       </nav>}
       <main className={"main at-" + view.at}>
-        {broken && <div className="banner bad">Some of the app's models are missing: {broken}</div>}
         {view.at === "library" && <LibraryView />}
         {view.at === "series" && <SeriesView id={view.id} />}
         {view.at === "edit" && <Editor key={view.chapter} id={view.chapter} start={view.page} />}

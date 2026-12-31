@@ -1,0 +1,260 @@
+{
+ "finder": {
+  "name": "Text finder",
+  "files": [
+   {
+    "url": "https://huggingface.co/perennialtech/koharu-layout-highres-onnx/resolve/6d7b45ea75017b00adffafbef244868924136f13/config.json",
+    "size": 551,
+    "sha256": "ef4697d18fcdab4e9237e1e6890ea6e7efe4efa063f0088e3600e43fb72a7c29",
+    "to": "layout/config.json",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/perennialtech/koharu-layout-highres-onnx/resolve/6d7b45ea75017b00adffafbef244868924136f13/koharu-layout-highres.onnx",
+    "size": 173259020,
+    "sha256": "21cc28e8c88195678877cc2cbc02f3fa20808b320971bcd6d46c7c40ef09034a",
+    "to": "layout/koharu-layout-highres.onnx",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/perennialtech/koharu-layout-highres-onnx/resolve/6d7b45ea75017b00adffafbef244868924136f13/koharu-layout-highres-mask-head.onnx",
+    "size": 4308343,
+    "sha256": "69f7836a3da17ab4397aee6f379be1928213b579e90a9195aeb4351f5bf2ebc9",
+    "to": "layout/koharu-layout-highres-mask-head.onnx",
+    "in": "app"
+   }
+  ]
+ },
+ "reader": {
+  "name": "Japanese reader",
+  "files": [
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/config.json",
+    "size": 540,
+    "sha256": "e5cf0e59b888ef29155edb40b28f42184b1e22523fca3b38ba62261e743cb91b",
+    "to": "hayai/config.json",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/configuration_hayai.py",
+    "size": 842,
+    "sha256": "bbff66c6a1bb7ee2f8097359992546e1c440b65285c608c22c41b204d13927fe",
+    "to": "hayai/configuration_hayai.py",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/model.safetensors",
+    "size": 633564960,
+    "sha256": "3d8c1971cfb7d2e6d8070041389673ceefed5dc597c9cefbc13be54f837f53cf",
+    "to": "hayai/model.safetensors",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/modeling_hayai.py",
+    "size": 149966,
+    "sha256": "106da8660e78aec0b6174d71e9045a2ad0022691e8a5bd0b2e9cb157b50d987a",
+    "to": "hayai/modeling_hayai.py",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/preprocessor_config.json",
+    "size": 312,
+    "sha256": "bd64b7f81adb30a4d6ab4a24cda78ddad3eced0c1dfa6c58d87ed10dd069de95",
+    "to": "hayai/preprocessor_config.json",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/processing_hayai.py",
+    "size": 18135,
+    "sha256": "b7ab25241456e6d3e20d74dedb33c22ef7aeb9c841d378c3f8da096029fc0142",
+    "to": "hayai/processing_hayai.py",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/processor_config.json",
+    "size": 118,
+    "sha256": "0da16f576f41bc6ab34f456d2cc2a9ef89b9076d68b9e86b612bfb94da5478cb",
+    "to": "hayai/processor_config.json",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/tokenizer.json",
+    "size": 1247253,
+    "sha256": "f8a0a909c628a684fe463094614e236a8b1d3609e7770f77e7beafaf1056bf13",
+    "to": "hayai/tokenizer.json",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova/resolve/d57661b3e03e3b60f2814a1c039b31e06091f8b0/tokenizer_config.json",
+    "size": 244,
+    "sha256": "6fb6c69afaedf1275872d3e62e276fd4467bd00da7a84cbbb5566a2cd28f58f6",
+    "to": "hayai/tokenizer_config.json",
+    "in": "app"
+   },
+   {
+    "url": "https://huggingface.co/google/siglip2-base-patch16-naflex/resolve/b53b807d3a2d5e2b3911292f2d69e5341cdc064c/config.json",
+    "size": 329,
+    "sha256": "c0b8c2e7f0527b0bea1b1d9abe0381c0f294352df92439c54590b8420e539118",
+    "to": "siglip2-config/config.json",
+    "in": "app"
+   }
+  ]
+ },
+ "eraser": {
+  "name": "Text eraser",
+  "files": [
+   {
+    "url": "https://huggingface.co/mayocream/lama-manga/resolve/f91c85b26913b3e83f9877867b4c336da3675238/lama-manga.safetensors",
+    "size": 204332996,
+    "sha256": "a790515e9da839b8d89af7d565ceb110d908b7d6fbdb991f2acb2ec7d9b08bdb",
+    "to": "lama/lama-manga.safetensors",
+    "in": "app"
+   }
+  ]
+ },
+ "gemma31": {
+  "name": "Gemma 4 31B",
+  "files": [
+   {
+    "url": "https://huggingface.co/google/gemma-4-31B-it-qat-q4_0-gguf/resolve/59dde24573e7e61570dba08b18a2e1fe246955ed/gemma-4-31B-it-mmproj.gguf",
+    "size": 1200726368,
+    "sha256": "6bd60bdb958548b4093196d38744b0f2290c12503a3fddd7486bffa9c5eb07a4",
+    "to": "google/gemma-4-31B-it-qat-q4_0-gguf/mmproj-gemma-4-31B-it.gguf",
+    "in": "lmstudio"
+   },
+   {
+    "url": "https://huggingface.co/google/gemma-4-31B-it-qat-q4_0-gguf/resolve/59dde24573e7e61570dba08b18a2e1fe246955ed/gemma-4-31B_q4_0-it.gguf",
+    "size": 17651001568,
+    "sha256": "179cfb99212709597eae5929112cfca677e1bbf566178b479ae1da0c4772874b",
+    "to": "google/gemma-4-31B-it-qat-q4_0-gguf/gemma-4-31B_q4_0-it.gguf",
+    "in": "lmstudio"
+   }
+  ]
+ },
+ "gemma26": {
+  "name": "Gemma 4 26B",
+  "files": [
+   {
+    "url": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/d1c082be9cf3c8a514acf63b8761f4b41935842e/gemma-4-26B-it-mmproj.gguf",
+    "size": 1194828160,
+    "sha256": "a359953a076b877db30c31dbbb4c6d93b4a6e017ee5db5784247e4d4c0dd4f3b",
+    "to": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf/mmproj-gemma-4-26B-it.gguf",
+    "in": "lmstudio"
+   },
+   {
+    "url": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/d1c082be9cf3c8a514acf63b8761f4b41935842e/gemma-4-26B_q4_0-it.gguf",
+    "size": 14439363584,
+    "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d",
+    "to": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf/gemma-4-26B_q4_0-it.gguf",
+    "in": "lmstudio"
+   }
+  ]
+ },
+ "gemma12": {
+  "name": "Gemma 4 12B",
+  "files": [
+   {
+    "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+    "size": 175115616,
+    "sha256": "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7",
+    "to": "google/gemma-4-12B-it-qat-q4_0-gguf/mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+    "in": "lmstudio"
+   },
+   {
+    "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+    "size": 6975879296,
+    "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "to": "google/gemma-4-12B-it-qat-q4_0-gguf/gemma-4-12b-it-qat-q4_0.gguf",
+    "in": "lmstudio"
+   }
+  ]
+ },
+ "gemma4b": {
+  "name": "Gemma 4 E4B",
+  "files": [
+   {
+    "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/4b4a2c1d584be7264f87aac328a1bc739ce81b6c/gemma-4-E4B-it-mmproj.gguf",
+    "size": 991552256,
+    "sha256": "7498a37cb619e55f2fcf87eb931f56e99389ed6d432e4c5c66110694c0d65578",
+    "to": "google/gemma-4-E4B-it-qat-q4_0-gguf/mmproj-gemma-4-E4B-it.gguf",
+    "in": "lmstudio"
+   },
+   {
+    "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/4b4a2c1d584be7264f87aac328a1bc739ce81b6c/gemma-4-E4B_q4_0-it.gguf",
+    "size": 5154941280,
+    "sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
+    "to": "google/gemma-4-E4B-it-qat-q4_0-gguf/gemma-4-E4B_q4_0-it.gguf",
+    "in": "lmstudio"
+   }
+  ]
+ },
+ "gemma2b": {
+  "name": "Gemma 4 E2B",
+  "files": [
+   {
+    "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/675cff42a74c774d6cb76f76d8eacb49b48c9b93/gemma-4-E2B-it-mmproj.gguf",
+    "size": 986833664,
+    "sha256": "021059cce659fe7f9170d5599761d7bbaf644b798dab9503aca30dc43e6beb14",
+    "to": "google/gemma-4-E2B-it-qat-q4_0-gguf/mmproj-gemma-4-E2B-it.gguf",
+    "in": "lmstudio"
+   },
+   {
+    "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/675cff42a74c774d6cb76f76d8eacb49b48c9b93/gemma-4-E2B_q4_0-it.gguf",
+    "size": 3349516256,
+    "sha256": "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634",
+    "to": "google/gemma-4-E2B-it-qat-q4_0-gguf/gemma-4-E2B_q4_0-it.gguf",
+    "in": "lmstudio"
+   }
+  ]
+ },
+ "cuda": {
+  "name": "NVIDIA speed-up",
+  "files": [
+   {
+    "url": "https://files.pythonhosted.org/packages/a9/c8/1cffcc871945b15f841dc38b0667cc9c47581e355765f6a334e5718bdf5f/nvidia_cublas-13.11.0.59-py3-none-win_amd64.whl",
+    "size": 382714188,
+    "sha256": "d588500dea1bbb55139862456cfb9d869c984ffd408a28f04351a47f19eec3b0",
+    "to": "cuda",
+    "in": "app",
+    "unpack": ".dll",
+    "marker": "cublas64_13.dll"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/72/1f/be49a32a69014d8fb1d11542928deb9bb23c187c8164a3b4d091d33986a4/nvidia_cudnn_cu13-9.29.0.40-py3-none-win_amd64.whl",
+    "size": 408467699,
+    "sha256": "62d58751d449331dd064c94935a8c89b39c8812b27c10b793e1c457f7a87b0c5",
+    "to": "cuda",
+    "in": "app",
+    "unpack": ".dll",
+    "marker": "cudnn64_9.dll"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/29/cc/bcf51cdb1086e551c63af58ec0cd2d2bdf97c1e7319f7f751ef7cd028375/nvidia_cufft-12.5.0.65-py3-none-win_amd64.whl",
+    "size": 165610015,
+    "sha256": "4c14de5c90208d5d50c1e2edaa2be6777d9bc7938974a55add94606c0ce20ef7",
+    "to": "cuda",
+    "in": "app",
+    "unpack": ".dll",
+    "marker": "cufft64_12.dll"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/37/8c/a1a67a5279c74ee8c81645b7525f20fe9a7470015d5af6c6a0146a9b6977/nvidia_cuda_runtime-13.5.76-py3-none-win_amd64.whl",
+    "size": 2799982,
+    "sha256": "424d690b162ede9cfca058fb9f48a195d34cd67a424040a75fceb467b5caf9c8",
+    "to": "cuda",
+    "in": "app",
+    "unpack": ".dll",
+    "marker": "cudart64_13.dll"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/8c/e0/386cbba6ed9cf24475c44c4e85275c5e3c07fdc7a398c5dc6468cacadb39/nvidia_nvjitlink-13.5.79-py3-none-win_amd64.whl",
+    "size": 42267627,
+    "sha256": "999db16f69b485ca0ce1c81fbdd28a308137662d8f6585790ab75b49510c83b8",
+    "to": "cuda",
+    "in": "app",
+    "unpack": ".dll",
+    "marker": "nvJitLink_130_0.dll"
+   }
+  ]
+ }
+}

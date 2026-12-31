@@ -34,6 +34,7 @@ class Model:
     sees_page: bool = True
     online: bool = False
     size_gb: float = 0
+    vram_gb: float = 0              # graphics memory it takes in use, measured
     tested: bool = True
     cost: str = "Free"
     installed: bool = True
@@ -44,10 +45,22 @@ GEMMA = ["--gpu", "max", "-c", "8192", "--parallel", "1"]
 CATALOGUE = [
     Model("gemma-careful", "Gemma 4 31B, careful", "lmstudio", "gemma-4-31b-it-qat", "Best quality",
           "Whole chapters you want to read properly. It thinks about each page first, so it catches jokes, tone and sound effects the others miss.",
-          "13–29 seconds a page", 5, thinking=True, size_gb=18.9, load=GEMMA),
+          "13–29 seconds a page", 5, thinking=True, size_gb=18.9, vram_gb=20.0, load=GEMMA),
     Model("gemma-fast", "Gemma 4 31B, fast", "lmstudio", "gemma-4-31b-it-qat", "Fast and very good",
           "Reading something right away, or a big backlog. Nearly as good, with the odd slip in short exclamations and jokes.",
-          "2–5 seconds a page", 4, size_gb=18.9, load=GEMMA),
+          "2–10 seconds a page", 4, size_gb=18.9, vram_gb=20.0, load=GEMMA),
+    Model("gemma26-fast", "Gemma 4 26B", "lmstudio", "gemma-4-26b-a4b-it-qat", "Fastest good one",
+          "Whole volumes and big backlogs. Natural dialogue, close to the 31B, with a few more slips in short lines. Fits cards with about 20 GB.",
+          "1–2 seconds a page", 4, size_gb=15.6, vram_gb=17.0, load=GEMMA),
+    Model("gemma12-fast", "Gemma 4 12B", "lmstudio", "gemma-4-12b-it-qat", "For smaller cards",
+          "Cards with about 12 GB. Easy to follow, but stiffer, and it makes more mistakes with sound effects and jokes. Check important pages.",
+          "1–5 seconds a page", 3, size_gb=7.2, vram_gb=8.7, load=GEMMA),
+    Model("gemma4b-fast", "Gemma 4 E4B", "lmstudio", "gemma-4-e4b-it-qat", "For 8 GB cards",
+          "Everyday reading on an ordinary gaming PC. The dialogue is easy to follow, but it can miss a joke or who is meant.",
+          "1–5 seconds a page", 3, size_gb=6.1, vram_gb=4.6, load=GEMMA),
+    Model("gemma2b-fast", "Gemma 4 E2B", "lmstudio", "gemma-4-e2b-it-qat", "For 6 GB cards",
+          "Getting the gist on a small card. It sometimes says the opposite of what was meant, so don't rely on details.",
+          "About 1 second a page", 2, size_gb=4.3, vram_gb=3.3, load=GEMMA),
     Model("qwen", "Qwen4 35B", "lmstudio", "qwen4-35b-a3b-uncensored", "If it's already loaded",
           "Sharing one model with your other projects. Dialogue is natural, but names and sound effects need checking.",
           "23–42 seconds a page", 3, thinking=True, size_gb=39.5),
@@ -71,10 +84,10 @@ def _run(args, timeout=30) -> subprocess.CompletedProcess:
     return subprocess.run(args, capture_output=True, timeout=timeout, creationflags=flags, encoding="utf-8", errors="replace")
 
 
-def crowded(size_gb: float, free: int) -> bool:
+def crowded(vram_gb: float, free: int) -> bool:
     """Whether other apps leave too little graphics memory for full speed. Gemma 4 31B (18.9 GB) ran at full speed with
     20.7 GB free and at half speed with 19.9. Putting part of it in normal memory was no faster, so it's loaded whole anyway."""
-    return 0 < free < size_gb * 1024 * 1.06
+    return 0 < free < vram_gb * 1024
 
 
 class LMStudio:
@@ -118,6 +131,11 @@ class LMStudio:
         except (ValueError, subprocess.TimeoutExpired) as e:
             raise ModelError("LM Studio isn't answering. Open LM Studio, wait a moment, then try again.", "lmstudio-off") from e
 
+    def check(self, model: Model):
+        """Says what's missing before any work starts, instead of minutes into it."""
+        if not any(m["modelKey"] == model.key for m in self.installed()):
+            raise ModelError(f"{model.name.split(',')[0]} isn't on this PC yet. Open Settings, then Open setup to download it, or pick another translator.", "not-installed")
+
     def installed(self) -> list[dict]:
         return [m for m in self._json("ls") if m.get("type") == "llm"]
 
@@ -142,17 +160,18 @@ class LMStudio:
 
     def ensure(self, model: Model, say: Callable[[str], None] = lambda s: None, cancelled: Callable[[], bool] = lambda: False) -> str:
         """Makes sure `model` is loaded and returns the name to ask for."""
+        if not Path(self.exe).exists():
+            self._json("ps")                         # says that LM Studio is missing
         self.server()
         now = self.loaded()
         for m in now:
             if model.key in (m.get("modelKey"), m.get("identifier")):
                 return m.get("identifier") or model.key
-        if not any(m["modelKey"] == model.key for m in self.installed()):
-            raise ModelError(f"{model.name} isn't in LM Studio yet. Download it there first, or pick another model.", "not-installed")
+        self.check(model)
         if now:
             self.clear(say, cancelled)
         say(f"Loading {model.name.split(',')[0]}")
-        self.crowded = crowded(model.size_gb, free_vram())
+        self.crowded = crowded(model.vram_gb or model.size_gb * 1.06, free_vram())
         self._load(model.key, ["0.9" if self.light and o == "max" else o for o in model.load])
         for m in self.loaded():
             if m.get("modelKey") == model.key:
@@ -210,7 +229,7 @@ class LMStudio:
         lean = {"--ctx-checkpoints": "0", "--cache-ram": "0", "--load-mode": "dio"}
         gpu = o.get("--gpu", "max")
         fields = {"llm.load.contextLength": int(o.get("-c", 8192)), "llm.load.numParallelSessions": int(o.get("--parallel", 1)),
-                  "llm.load.llama.acceleration.offloadRatio": gpu if gpu == "max" else float(gpu),
+                  "llm.load.llama.acceleration.offloadRatio": {"max": "max", "off": 0}.get(gpu) if gpu in ("max", "off") else float(gpu),
                   "llm.load.llama.argumentsOverride": dict(enabled=True, disabledParameters=list(lean), overrideParameters=[dict(key=k, value=v) for k, v in lean.items()], excludeAllConfig=False)}
         try:
             with connect(self.base.replace("http", "ws", 1) + "/llm", max_size=None, open_timeout=10) as w:

@@ -94,8 +94,8 @@ def test_retranslating_never_returns_the_same_line():
 
 def test_a_crowded_graphics_card_is_noticed():
     from mangatl.llm import crowded
-    assert not crowded(18.9, 20743) and crowded(18.9, 19861)
-    assert not crowded(18.9, 0) and not crowded(5.3, 12000)               # 0: no NVIDIA card to ask
+    assert not crowded(20.0, 20743) and crowded(20.0, 19861)
+    assert not crowded(20.0, 0) and not crowded(4.6, 7000)               # 0: no NVIDIA card to ask
 
 
 def test_loading_falls_back_to_the_ordinary_way(monkeypatch):
@@ -110,5 +110,32 @@ def test_loading_falls_back_to_the_ordinary_way(monkeypatch):
 @pytest.mark.parametrize("echoed", ["[sound effect] ぽけー……", "ぽけー……", "ぽけ", "[Sound effect]ぽけー"])
 def test_a_copied_label_or_short_copy_isnt_a_mistake(echoed):
     from mangatl.translate import problems
-    assert not problems({"001": "ぽけー……", "002": "やっぱり俺見るに堪えない顔なんじゃ……"}, {"001": pair(echoed, "SPACE OUT"), "002": pair("やっぱり", "My face...")}, True)
+    assert not problems({"001": "ぽけー……", "002": "やっぱり俺見るに堪えない顔なんじゃ……"}, {"001": pair(echoed, "SPACE OUT"), "002": pair("やっぱり", "Maybe my face is hard to look at...")}, True)
     assert "001" in problems({"001": "ぽけー……"}, {"001": pair("やっぱり俺", "My face...")}, True)
+
+
+def test_line_breaks_and_long_dots_are_tidied():
+    from mangatl.translate import tidy
+    assert tidy("......I don't\nreally get it……", "text") == "...I don't really get it..."
+
+
+def test_half_a_sentence_is_asked_for_again():
+    """What Gemma 12B did on page 5-1."""
+    ja = "そのことを思い出そうとするといつもとんでもなく頭が痛くなる"
+    c = Fake(FAST, [{"001": pair("そのことを", "Every time I try to remember"), "002": pair("どうして", "Why...?")}, {"001": pair("そのことを", "Every time I try to remember that, my head hurts terribly.")}])
+    assert translate_page(c, blocks(ja, "どうして")) == ["Every time I try to remember that, my head hurts terribly.", "Why...?"] and len(c.asked) == 2
+
+
+def test_the_cut_short_rule_spares_whole_lines():
+    bad = lambda ja, en: problems({"001": ja}, {"001": pair(ja, en)}, True)
+    assert bad("攻撃と回復さらに補助までこなせる魔法のエキスパート", "An expert in magic that covers")
+    assert not bad("ハルがヒールを使える理由はわかったわ", "I see why Haru can use Heal now")
+    assert not bad("本当にありがとうございました", "Thank you so much.")
+    assert bad("ね……ねえアリス何だか俺睨まれてない？", "H-hey, Alice, don't you think")
+    assert not bad("ね……ねえアリス何だか俺睨まれてない？", "H-hey, Alice, am I being glared at?")
+
+
+@pytest.mark.parametrize("said", ["SOUND] STING", "[sound effect] STING", "[SOUND] STING", "[SFX] STING", "STING"])
+def test_no_piece_of_our_label_is_ever_lettered(said):
+    from mangatl.translate import tidy
+    assert tidy(said, "sfx") == "STING" and tidy("Sound the alarm!", "text") == "Sound the alarm!"

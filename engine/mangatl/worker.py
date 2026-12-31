@@ -82,7 +82,7 @@ def main(job: dict):
         saving = deque()
         with ThreadPoolExecutor(3) as pool:
             def report(least=0):
-                while len(saving) > least:
+                while saving and (len(saving) > least or saving[0][1].done()):
                     p, r = saving.popleft()
                     try:
                         blocks = r.result()
@@ -97,7 +97,7 @@ def main(job: dict):
                 except Exception as e:
                     report()
                     trouble(p, e)
-                report(4)
+                report(4 if getattr(det, "gpu", False) else 0)       # on the processor each page takes long enough to save it at once
             report()
         del det
     if do == "find":

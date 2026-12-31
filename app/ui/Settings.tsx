@@ -8,12 +8,13 @@ const Pick = ({ value, set, title, text, options }: { value: string; set: (v: st
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) { return <section className="part" id={id}><h2>{title}</h2><div className="panel">{children}</div></section>; }
 
 export default function SettingsView({ part }: { part?: string }) {
-  const { settings: s, models, save, loadModels, fail, say, series } = useApp(), [key, setKey] = useState(""), [cu, setCu] = useState({ name: "", base: "", model: "", vision: false, ...(s.custom || {}) }), [ck, setCk] = useState(""), look = useRef(s);
+  const { settings: s, models, save, loadModels, fail, say, series, openSetup } = useApp(), [key, setKey] = useState(""), [cu, setCu] = useState({ name: "", base: "", model: "", vision: false, ...(s.custom || {}) }), [ck, setCk] = useState(""), look = useRef(s);
   useEffect(() => { loadModels().catch(fail); if (part) document.getElementById(part)?.scrollIntoView(); }, [part]);
   const style = (d: Record<string, unknown>) => save(d);
   const changed = ["caps", "face", "sfx_face", "sfx"].some(k => (look.current as any)[k] !== (s as any)[k]), done = series.flatMap(x => x.chapters).filter(c => c.done);
   return <div className="page settings"><header className="top"><h1>Settings</h1></header>
     <Part id="translator" title="Translator"><p className="quiet">Used for new chapters. You can pick a different one each time you translate.</p><ModelList models={models} value={s.model} set={m => save({ model: m })} />
+      <div className="pick"><span>Download translators<small>Sizes for different graphics cards, and Fukiyomi's own models</small></span><button className="btn" onClick={openSetup}>Open setup</button></div>
       <Switch on={s.honorifics} set={v => save({ honorifics: v })} title="Keep honorifics" text="Haru-san instead of Mr. Haru" />
       <Switch on={s.auto_terms} set={v => save({ auto_terms: v })} title="Collect names and terms automatically" text="Keeps spellings the same through a series" />
       <Switch on={s.graphics === "light"} set={v => save({ graphics: v ? "light" : "full" })} title="Leave graphics memory for other apps" text="Frees about 2 GB, but Gemma translates about half as fast. Used the next time a translator loads" />

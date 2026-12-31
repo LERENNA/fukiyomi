@@ -173,6 +173,13 @@ class Library:
             raise ModelError(f"{found.name} works online. Turn on “Allow online translators” in Settings first.", "online-off")
         return found
 
+    def check(self, m: Model):
+        """Raises if this translator can't work: LM Studio or the model is missing, or there's no key."""
+        if m.kind in ("lmstudio", "plamo"):
+            self.studio.check(m)
+        else:
+            self.chat(m.id)
+
     def chat(self, id: str, say=lambda s: None, cancelled=lambda: False) -> Chat:
         m = self.model(id)
         if m.kind == "claude":
@@ -196,7 +203,7 @@ class Library:
             json.dump(job, f, ensure_ascii=False)
         err, child = tempfile.TemporaryFile(), None
         try:
-            child = subprocess.Popen([sys.executable, "-m", "mangatl.worker", name], cwd=ROOT / "engine", stdout=subprocess.PIPE, stderr=err, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"},
+            child = subprocess.Popen([sys.executable, "-X", "utf8", "-m", "mangatl.worker", name], cwd=ROOT / "engine", stdout=subprocess.PIPE, stderr=err, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"},
                                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
             self.children.add(child)
             finished = False
